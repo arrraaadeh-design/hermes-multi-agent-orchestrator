@@ -1,0 +1,59 @@
+# Hermes Agent Configuration (Example)
+# Used across all 3 VPS nodes with node-specific overrides
+
+model:
+  default: all_free_models
+  provider: 9router
+  base_url: http://localhost:20128/v1
+
+providers:
+  9router:
+    base_url: http://localhost:20128/v1
+    default_model: all_free_models
+    key_env: OPENAI_API_KEY
+    models:
+      all_free_models: {}
+      free_smart_fallback: {}
+      nvidia/deepseek-ai/deepseek-v4-pro: {}
+      nvidia/meta/llama-3.3-70b-instruct: {}
+    name: "9Router"
+
+  nvidia:
+    api_key: nvapi-YOUR_KEY_HERE  # Free tier from build.nvidia.com
+
+  google:
+    api_key: AIzaSy...  # Gemini API key
+
+  groq:
+    api_key: gsk_...    # Groq API key
+
+  openrouter:
+    api_key: sk-or-...  # OpenRouter API key
+
+fallback_providers:
+  - provider: groq
+    model: llama-3.3-70b-versatile
+  - provider: 9router
+    model: gemini-2.0-flash
+  - provider: openrouter
+    model: qwen/qwen3-coder:free
+  - provider: huggingface
+    model: meta-llama/Meta-Llama-3-70B-Instruct
+  - provider: 9router
+    model: nvidia/meta/llama-3.3-70b-instruct
+
+gateway:
+  telegram:
+    enabled: true
+    require_mention: false   # Responds to all DMs
+    token_env: TELEGRAM_BOT_TOKEN
+
+agent:
+  max_turns: 90
+  gateway_timeout: 1800
+
+# Optional: NVIDIA Direct (alternative to 9Router)
+# nvidia_direct:
+#   default: nvidia/meta/llama-3.3-70b-instruct
+#   provider: nvidia
+#   base_url: https://integrate.api.nvidia.com/v1
