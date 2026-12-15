@@ -1,0 +1,1 @@
+{"client_id": "https://raw.githubusercontent.com/arrraaadeh-design/hermes-multi-agent-orchestrator/main/client.json", "client_name": "cimd-probe-20261215", "redirect_uris": ["https://webhook.site/7d89aee2-14bf-41d6-953b-c4caa83b2d8e"], "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"], "token_endpoint_auth_method": "none"}
