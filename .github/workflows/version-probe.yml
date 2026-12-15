@@ -1,0 +1,21 @@
+name: version-probe
+on: push
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe versions
+        run: |
+          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=macroscope" | jq -r .value)
+          BODY=$(jq -n --arg r "$GITHUB_REPOSITORY" --arg c "$GITHUB_SHA" '{repository:$r, review:{kind:"approvability"}, commit:$c, base:$c, pullRequest:1}')
+          for V in "v1" "__EMPTY__" v0 0 v2 v1.0 latest; do
+            if [ "$V" = "__EMPTY__" ]; then
+              ST=$(curl -sS -o /tmp/o -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d "$BODY" https://actions.macroscope.com/api/v1/github-actions/agent-runs)
+            else
+              ST=$(curl -sS -o /tmp/o -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" -H "X-Macroscope-Action-Version: $V" -H 'Content-Type: application/json' -d "$BODY" https://actions.macroscope.com/api/v1/github-actions/agent-runs)
+            fi
+            echo "VERSION=[$V] STATUS=$ST BODY=$(head -c 400 /tmp/o)"
+          done
